@@ -144,12 +144,16 @@
 
   window.MEP_GOOGLE_REVIEWS_KO = rows.map(([originalText, date], index) => {
     const text = translations[index] || originalText;
+    // Five listings contain a rating only. The Korean sentence is a site label.
+    const textEn = originalText === "별점 5점으로 My EDU Prep의 서비스를 평가해주셨습니다."
+      ? "This reviewer gave My EDU Prep five stars."
+      : originalText;
     return {
     id: `google-${index + 1}`,
     title: text.length > 68 ? `${text.slice(0, 65).trim()}…` : text,
-    titleEn: originalText.length > 68 ? `${originalText.slice(0, 65).trim()}…` : originalText,
+    titleEn: textEn.length > 68 ? `${textEn.slice(0, 65).replace(/\s+\S*$/, "")}…` : textEn,
     text,
-    textEn: originalText,
+    textEn,
     displayName: "Google 이용자",
     displayNameEn: "Google reviewer",
     institution: "Google 후기",

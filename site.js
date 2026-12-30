@@ -1,12 +1,12 @@
 const labels = {
   ko: {
     services: '서비스', planning: '장기 로드맵', tutoring: '튜터링', camp: '아카데믹 캠프', application: '지원 전략 · 첨삭',
-    testimonials: '후기', blogs: '인사이트', about: '소개', contact: '문의', consult: '상담 예약',
+    testimonials: '후기', blogs: '인사이트', about: '소개', contact: '문의', consult: '상담 신청',
     tagline: '학생의 가능성을 세계의 기준으로 준비합니다.', navigate: '바로가기', connect: '연락하기'
   },
   en: {
     services: 'Services', planning: 'Long-term planning', tutoring: 'Tutoring', camp: 'Academic camps', application: 'Application support',
-    testimonials: 'Testimonials', blogs: 'Insights', about: 'About', contact: 'Contact', consult: 'Book a consultation',
+    testimonials: 'Testimonials', blogs: 'Insights', about: 'About', contact: 'Contact', consult: 'Request a call',
     tagline: 'Preparing each student’s potential for the world stage.', navigate: 'Navigate', connect: 'Connect'
   }
 };
@@ -37,7 +37,7 @@ class SiteHeader extends HTMLElement {
             </details>
             <a href="/testimonials/">${t.testimonials}</a>
             <a href="/blogs/">${t.blogs}</a>
-            <a href="/about/">${t.about}</a>
+            <a href="/#founder">${t.about}</a>
             <div class="language-switch" aria-label="Language">
               <button type="button" data-lang-button="ko" aria-pressed="${lang === 'ko'}">KR</button>
               <button type="button" data-lang-button="en" aria-pressed="${lang === 'en'}">EN</button>
@@ -59,7 +59,7 @@ class SiteFooter extends HTMLElement {
           <div class="footer-brand"><img src="/assets/logo.webp" alt="My EDU Prep"><p>${t.tagline}</p></div>
           <div class="footer-nav">
             <div><strong>${t.services}</strong><a href="/long-term-planning/">${t.planning}</a><a href="/tutoring/">${t.tutoring}</a><a href="/summer-camp/">${t.camp}</a><a href="/application-support/">${t.application}</a></div>
-            <div><strong>${t.navigate}</strong><a href="/testimonials/">${t.testimonials}</a><a href="/blogs/">${t.blogs}</a><a href="/about/">${t.about}</a><a href="/contact/">${t.contact}</a></div>
+            <div><strong>${t.navigate}</strong><a href="/testimonials/">${t.testimonials}</a><a href="/blogs/">${t.blogs}</a><a href="/#founder">${t.about}</a><a href="/contact/">${t.contact}</a></div>
             <div><strong>${t.connect}</strong><a href="mailto:info@myeduprep.com">Email</a><a href="https://www.instagram.com/myeduprep/" target="_blank" rel="noopener">Instagram</a><a href="https://blog.naver.com/myeduprep" target="_blank" rel="noopener">Naver Blog</a><a href="https://www.youtube.com/@uk0uh" target="_blank" rel="noopener">YouTube</a></div>
           </div>
         </div>
@@ -78,13 +78,45 @@ function setLanguage(lang, reload = false) {
   document.querySelectorAll('[data-lang-button]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.langButton === lang)));
   const title = document.body.dataset[`title${lang === 'ko' ? 'Ko' : 'En'}`];
   const description = document.body.dataset[`description${lang === 'ko' ? 'Ko' : 'En'}`];
-  if (title) document.title = title;
+  if (title) {
+    document.title = title;
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', title);
+  }
+  if (description) document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
   if (description) document.querySelector('meta[name="description"]')?.setAttribute('content', description);
   if (reload) window.location.reload();
 }
 
+// The translated text stays in view while the reader checks the Korean wording.
+function koreanOriginal(...lines) {
+  const details = document.createElement('details');
+  details.className = 'korean-original';
+  const summary = document.createElement('summary');
+  summary.textContent = 'See original in Korean';
+  const copy = document.createElement('div');
+  copy.className = 'original-copy';
+  copy.lang = 'ko';
+  for (const text of lines.filter(Boolean)) {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = text;
+    copy.appendChild(paragraph);
+  }
+  details.append(summary, copy);
+  return details;
+}
+
 const initialLanguage = currentLanguage();
 setLanguage(initialLanguage);
+if (initialLanguage === 'en') {
+  document.querySelectorAll('.quote-card blockquote, .application-review-card blockquote').forEach(quote => {
+    const original = quote.querySelector('.lang-ko');
+    if (original) quote.after(koreanOriginal(original.textContent));
+  });
+  document.querySelectorAll('[data-placeholder-en]').forEach(el => { el.placeholder = el.dataset.placeholderEn; });
+  document.querySelectorAll('option[data-text-en]').forEach(el => { el.textContent = el.dataset.textEn; });
+  document.querySelectorAll('[data-alt-en]').forEach(img => { img.alt = img.dataset.altEn; });
+  document.querySelectorAll('[data-label-en]').forEach(el => { el.setAttribute('aria-label', el.dataset.labelEn); });
+}
 
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('.site-nav');
@@ -120,6 +152,19 @@ document.querySelectorAll('[data-scroll-carousel]').forEach((carousel) => {
   if (!track) return;
   carousel.querySelectorAll('[data-scroll-carousel-direction]').forEach((button) => {
     button.addEventListener('click', () => {
+      if (track.id === 'student-photos') {
+        const previous = button.dataset.scrollCarouselDirection === 'previous';
+        const end = track.scrollWidth - track.clientWidth;
+        const current = track.scrollLeft;
+        const stops = Array.from(track.children, card => card.offsetLeft);
+        let target = previous
+          ? stops.reverse().find(x => x < current - 2)
+          : stops.find(x => x > current + 2);
+        if (previous && current < 2) target = end;
+        if (!previous && current >= end - 2) target = 0;
+        track.scrollTo({ left: target ?? 0 });
+        return;
+      }
       const distance = Math.min(track.clientWidth * .82, 820);
       track.scrollBy({
         left: button.dataset.scrollCarouselDirection === 'previous' ? -distance : distance,
@@ -154,29 +199,3 @@ contactPhone?.form.addEventListener('submit', (event) => {
   validateContactPhone();
   if (!contactPhone.checkValidity()) { event.preventDefault(); contactPhone.reportValidity(); }
 });
-
-// Show the recruitment modal once per session, including when the page first opens in a background tab.
-const oxbridgeModal = document.querySelector('[data-oxbridge-modal]');
-if (oxbridgeModal && typeof oxbridgeModal.showModal === 'function') {
-  const seenKey = 'mep-oxbridge-2026-layout-v2-seen';
-  let alreadySeen = false;
-  try { alreadySeen = sessionStorage.getItem(seenKey) === '1'; } catch {}
-
-  const showRecruitment = () => {
-    if (alreadySeen || document.visibilityState !== 'visible' || oxbridgeModal.open) return;
-    oxbridgeModal.showModal();
-    alreadySeen = true;
-    try { sessionStorage.setItem(seenKey, '1'); } catch {}
-    document.removeEventListener('visibilitychange', showRecruitment);
-  };
-
-  if (!alreadySeen) {
-    window.setTimeout(showRecruitment, 2200);
-    document.addEventListener('visibilitychange', showRecruitment);
-  }
-
-  oxbridgeModal.querySelector('[data-oxbridge-close]')?.addEventListener('click', () => oxbridgeModal.close());
-  oxbridgeModal.addEventListener('click', (event) => {
-    if (event.target === oxbridgeModal) oxbridgeModal.close();
-  });
-}

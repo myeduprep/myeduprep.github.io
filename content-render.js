@@ -27,8 +27,10 @@
   }
 
   function makeCard(item) {
+    const card = document.createElement("article");
+    card.className = "content-card";
     const link = document.createElement("a");
-    link.className = "content-card";
+    link.className = "content-card__link";
     link.href = item.url;
     link.target = "_blank";
     link.rel = "noopener";
@@ -37,18 +39,27 @@
     meta.className = "content-card__meta";
     addText(meta, "span", "", typeLabels[item.type] || item.type);
     addText(meta, "span", "", item.date);
-    link.appendChild(meta);
-    addText(link, "h3", "", item.title);
-    addText(link, "p", "", item.description);
+    card.appendChild(meta);
+    const heading = document.createElement("h3");
+    link.textContent = isEnglish() ? item.titleEn : item.title;
+    heading.appendChild(link);
+    card.appendChild(heading);
+    addText(card, "p", "", isEnglish() ? item.descriptionEn : item.description);
+    if (isEnglish() && item.descriptionEn) {
+      card.appendChild(koreanOriginal(item.title, item.description));
+    }
 
     const footer = document.createElement("div");
     footer.className = "content-card__footer";
     const platform = platforms[getPlatform(item)];
     const handle = item.handle || platform?.handle;
     addText(footer, "span", "", handle ? `${item.source} · ${handle}` : item.source);
-    addText(footer, "span", "", isEnglish() ? "Read more →" : "읽어보기 →");
-    link.appendChild(footer);
-    return link;
+    const action = isEnglish()
+      ? getPlatform(item) === "naver" ? "Read in Korean ↗" : "Read more →"
+      : "읽어보기 →";
+    addText(footer, "span", "", action);
+    card.appendChild(footer);
+    return card;
   }
 
   function render(container, service) {

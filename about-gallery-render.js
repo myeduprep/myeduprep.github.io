@@ -1,4 +1,5 @@
 (() => {
+  const english = document.body.dataset.lang === "en";
   const container = document.querySelector("[data-about-gallery-ko]");
   const items = window.MEP_ABOUT_GALLERY_KO;
   const carouselTrack = document.querySelector("[data-about-carousel-track]");
@@ -29,7 +30,7 @@
       sources.forEach((source, imageIndex) => {
         const image = document.createElement("img");
         image.src = source;
-        image.alt = Array.isArray(item.alts) ? (item.alts[imageIndex] || "") : (item.alt || "");
+        image.alt = english ? item.altsEn?.[imageIndex] || item.altEn || item.captionEn : item.alts?.[imageIndex] || item.alt || "";
         image.loading = "lazy";
         image.decoding = "async";
         if (item.fit) image.style.setProperty("--photo-fit", item.fit);
@@ -57,7 +58,7 @@
       frame.className = "about-carousel-card__frame";
       const image = document.createElement("img");
       image.src = item.image;
-      image.alt = item.alt || "";
+      image.alt = english ? item.altEn || item.captionEn : item.alt || "";
       image.loading = "lazy";
       image.decoding = "async";
 

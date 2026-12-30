@@ -14,7 +14,6 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-LEGACY_SOURCE = "https://myeduprep.com/testimonials-en/"
 
 
 def clean_markup(value: str) -> str:
@@ -79,7 +78,6 @@ def legacy_reviews() -> list[dict]:
                 "date": "",
                 "featured": False,
                 "anonymous": True,
-                "url": LEGACY_SOURCE,
             })
             seen.add(review_id)
     return reviews
@@ -133,14 +131,30 @@ def naver_reviews() -> list[dict]:
 
 
 def main() -> None:
-    reviews = legacy_reviews() + naver_reviews()
-    payload = "// Generated from the public My EDU Prep and Naver review archives.\n"
-    payload += "window.MEP_IMPORTED_REVIEWS_KO = "
-    payload += json.dumps(reviews, ensure_ascii=False, separators=(",", ":"))
-    payload += ";\n"
     output = ROOT / "reviews-imported.js"
+    records = {}
+    if output.exists():
+        raw = output.read_text(encoding="utf-8").split("window.MEP_IMPORTED_REVIEWS_KO = ", 1)[1]
+        records = {row["id"]: row for row in json.loads(raw.strip().rstrip(";"))}
+    # A partial refresh must not discard archived reviews or their translations.
+    for row in legacy_reviews() + naver_reviews():
+        previous = records.get(row["id"], {})
+        for field in ("title", "text", "displayName", "institution"):
+            if row[field] == previous.get(field) and field + "En" in previous:
+                row[field + "En"] = previous[field + "En"]
+        records[row["id"]] = row
+    lines = []
+    for row in records.values():
+        if row["source"] == "My EDU Prep":
+            row.pop("url", None)
+        for field in ("title", "text", "displayName", "institution"):
+            if re.search("[가-힣]", row.get(field, "")) and not row.get(field + "En"):
+                print(f"Needs translation: {row['id']} {field}En")
+        lines.append(json.dumps(row, ensure_ascii=False, separators=(",", ":")))
+    payload = "// Archived testimonials and Naver post listings, with on-site English translations.\n"
+    payload += "window.MEP_IMPORTED_REVIEWS_KO = [\n  " + ",\n  ".join(lines) + "\n];\n"
     output.write_text(payload, encoding="utf-8")
-    print(json.dumps({"output": str(output), "legacy": len(legacy_reviews()), "naver": len(naver_reviews()), "total": len(reviews)}, ensure_ascii=False))
+    print(f"Wrote {len(records)} reviews to {output}")
 
 
 if __name__ == "__main__":

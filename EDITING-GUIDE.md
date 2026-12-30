@@ -18,7 +18,8 @@
 
 - `EDIT HOME HERO`: 첫 화면 제목과 설명
 - `EDIT GLOBAL NETWORK`: 전문가 네트워크와 대학 목록
-- `EDIT HOW WE WORK`: 4단계 진행 과정
+- `EDIT FOUNDER`에서 교육 철학과 대표 소개를 수정합니다.
+- `EDIT PARENTS`에서 학부모 편지와 학생 사진을 수정합니다.
 - `EDIT TESTIMONIALS`: 학생과 학부모 후기
 
 이 메모는 웹사이트 화면에는 보이지 않습니다.
@@ -42,7 +43,7 @@
 - 섬머캠프: `summer-camp/index.html`
 - 대학·대학원 지원: `application-support/index.html`
 - 후기: `testimonials/index.html`
-- 소개: `about/index.html`
+- 대표 소개는 홈 `index.html`의 `#founder` 영역입니다. 기존 `/about/` 주소는 이곳으로 연결됩니다.
 - 문의: `contact/index.html`
 - 인사이트: `blogs/index.html`
 
@@ -79,9 +80,9 @@ services: ["planning", "camp"],
 
 외부 콘텐츠 카드는 모두 새 브라우저 탭에서 열립니다.
 
-## 소개 페이지 사진과 설명 바꾸기
+## 인사이트 현장 사진과 대표 프로필 바꾸기
 
-소개 페이지의 활동 사진과 사진 아래 설명은 `about-gallery-data.js` 한 파일에서 관리합니다.
+인사이트 페이지의 활동 사진과 사진 아래 설명은 `about-gallery-data.js` 한 파일에서 관리합니다.
 
 1. GitHub에서 `about-gallery-data.js` 파일을 엽니다.
 2. 연필 모양 **Edit this file** 버튼을 누릅니다.
@@ -98,18 +99,18 @@ services: ["planning", "camp"],
 
 한 카드에 사진 두 장을 위아래로 보여주려면 School Evaluation 항목처럼 `image` 대신 `images`와 `alts`에 두 파일을 순서대로 적습니다.
 
-같은 파일 아래쪽의 `MEP_ABOUT_CAROUSEL_KO`는 ‘교육은 결국, 사람과 사람을 잇는 일입니다’ 아래에 나오는 가로 사진 캐러셀입니다. 기존 항목을 복사해 `image`, `caption`, `alt`를 바꾸면 사진을 계속 추가할 수 있습니다. 캐러셀은 화살표 버튼, 마우스 스크롤과 모바일 손가락 스와이프로 이동합니다.
+같은 파일 아래쪽의 `MEP_ABOUT_CAROUSEL_KO`는 인사이트 ‘현장에서 이어진 사람과 장면들’ 아래에 나오는 가로 사진 캐러셀입니다. 기존 항목을 복사해 `image`, `caption`, `alt`를 바꾸면 사진을 계속 추가할 수 있습니다. 캐러셀은 화살표 버튼, 마우스 스크롤과 모바일 손가락 스와이프로 이동합니다.
 
 캐러셀은 사진 파일의 원래 가로·세로 비율을 자동으로 확인합니다. 가로 사진은 넓게, 세로 사진은 좁게 배치되며 사진 전체가 잘리지 않고 보이므로 `layout`이나 별도의 각도 설정을 추가할 필요가 없습니다.
 
-About the Founder의 원형 대표 프로필 사진은 `assets/about/founder-profile.png`입니다. 페이지 맨 위의 발표 사진은 별도 이미지이므로 서로 독립적으로 교체할 수 있습니다. School Evaluation 사진처럼 갤러리 원본을 자르지 않고 보여주려면 해당 항목에 아래 두 줄을 유지합니다.
+홈 대표 소개의 원형 대표 프로필 사진은 `assets/about/founder-profile.png`입니다. 홈 첫 화면의 발표 사진은 `assets/about/founder-keynote.jpg`이므로 서로 독립적으로 교체할 수 있습니다. School Evaluation 사진처럼 갤러리 원본을 자르지 않고 보여주려면 해당 항목에 아래 두 줄을 유지합니다.
 
 ```js
 fit: "contain",
 position: "center center"
 ```
 
-한국어 소개와 영어 소개는 서로 독립되어 있습니다. `about/index.html` 안의 `about-ko` 영역은 한국어, `about-en` 영역은 영어입니다.
+홈 `index.html`과 인사이트 `blogs/index.html`에서 한국어 본문은 `lang-ko`, 영어 본문은 `lang-en`에 있습니다.
 
 ## 후기 추가·수정하기
 
@@ -119,7 +120,9 @@ position: "center center"
 - `reviews-imported.js`: 이전 My EDU Prep 홈페이지와 네이버 블로그에서 가져온 후기
 - `reviews-google.js`: Google 공개 후기
 
-후기 페이지에서는 출처와 서비스별 필터를 사용할 수 있으며, 처음에는 12개만 표시되고 **후기 더 보기**를 누르면 12개씩 추가됩니다. 원문 주소가 있는 후기는 **원문 보기** 링크가 표시됩니다.
+후기 페이지에서는 출처와 서비스별 필터를 사용할 수 있으며, 처음에는 12개만 표시되고 **후기 더 보기**를 누르면 12개씩 추가됩니다. 영문 페이지에서는 한국어로 작성된 후기 아래 **See original in Korean**을 누르면 같은 카드 안에서 원문을 읽을 수 있습니다. 이전 홈페이지로 이동하는 링크는 사용하지 않습니다. 네이버 글은 제목과 안내 문구가 번역되며 전체 글은 네이버에서 읽을 수 있습니다.
+
+한국어 후기를 추가할 때는 `titleEn`, `textEn`에 영어 제목과 본문을 함께 입력합니다. 표시 이름과 소속이 한국어라면 `displayNameEn`, `institutionEn`도 채웁니다. 인사이트와 서비스 페이지의 글 소개에는 `titleEn`, `descriptionEn`을 입력합니다.
 
 이전 홈페이지와 네이버 블로그 내용을 다시 불러와야 할 때는 `scripts/build-imported-reviews.py`를 사용합니다. 자동 생성된 `reviews-imported.js`를 직접 대량 수정하기보다는 Codex에 새 후기 반영을 요청하는 편이 안전합니다.
 
